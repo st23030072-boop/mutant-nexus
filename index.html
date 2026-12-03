@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUTANT.NEXUS // Sistema de Selección</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="crt-overlay"></div>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <span class="x-emblem">⨂</span>
+            <h1>MUTANT<span class="accent">.NEXUS</span></h1>
+        </div>
+        <div class="system-status">
+            <span class="status-dot"></span>
+            <span id="api-status-text">MOCHA.API + MARVEL: ONLINE // VER 3.1</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SECCIÓN 1: PERFIL DE JUGADOR EDITABLE -->
+        <section class="player-profile">
+            <div class="avatar-wrapper">
+                <div class="hex-ring"></div>
+                <img id="profile-avatar" src="https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/527-professor-x.jpg" alt="Avatar del Jugador">
+                <span class="player-lvl">LVL 99</span>
+            </div>
+
+            <div class="player-info">
+                <div class="player-header">
+                    <h2 id="display-username">profesor_x</h2>
+                    <button id="btn-edit-profile" class="btn-cyber">⚙ Editar Perfil</button>
+                </div>
+
+                <div class="player-stats">
+                    <span><strong id="stat-files">0</strong> expedientes</span>
+                    <span><strong id="stat-favs">0</strong> favoritos</span>
+                    <span><strong>5</strong> escuadrones</span>
+                </div>
+
+                <h3 id="display-fullname" class="real-name">Charles Xavier</h3>
+                <p id="display-bio" class="bio-text">🧠 Fundador de la Escuela Xavier para Jóvenes Superdotados.</p>
+                <p id="display-location" class="bio-sub">📍 Westchester, Nueva York.</p>
+                <p class="bio-tag">Proyecto de Ingeniería en TICS de 8vo Cuatrimestre.</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: ACCESOS / HISTORIAS DE SISTEMAS + SECCIÓN FAVORITOS -->
+        <section class="systems-bar">
+            <button class="sys-item active" data-filter="all" title="Ver todos">
+                <div class="sys-circle cyan"><span>🧠</span></div>
+                <p>Cerebro</p>
+            </button>
+            <button class="sys-item" data-filter="favorites" title="Ver mis cartas favoritas">
+                <div class="sys-circle gold"><span>⭐</span></div>
+                <p>Favoritos</p>
+            </button>
+            <button class="sys-item" data-filter="Omega" title="Filtrar Nivel Omega">
+                <div class="sys-circle magenta"><span>⚔️</span></div>
+                <p>Danger Room</p>
+            </button>
+            <button class="sys-item" data-filter="Alfa" title="Filtrar Nivel Alfa">
+                <div class="sys-circle gold"><span>✈️</span></div>
+                <p>Blackbird</p>
+            </button>
+            <button class="sys-item" id="btn-reset-data" title="Sincronizar con Mocha.api">
+                <div class="sys-circle emerald"><span>🛡️</span></div>
+                <p>Genosha</p>
+            </button>
+        </section>
+
+        <!-- SEPARADOR HUD -->
+        <div class="section-divider">
+            <span class="line"></span>
+            <h3 id="section-title-hud">SELECCIÓN DE AGENTE // REGISTRO DE MUTANTES</h3>
+            <span class="line"></span>
+        </div>
+
+        <!-- PANEL DE PERSONAJE SELECCIONADO -->
+        <section id="selected-banner" class="character-preview-hud">
+            <div class="preview-badge">AGENTE ACTIVO EN ESCUADRÓN</div>
+            <div class="preview-content">
+                <h2 id="active-hero-name">SELECCIONA UN PERSONAJE</h2>
+                <p id="active-hero-power">Haz clic en cualquier carta para desplegar sus estadísticas de combate.</p>
+            </div>
+            <div class="preview-bars">
+                <div class="stat-bar">
+                    <span>PODER</span>
+                    <div class="bar-track"><div id="bar-power" class="bar-fill" style="width: 85%;"></div></div>
+                </div>
+                <div class="stat-bar">
+                    <span>COMBATE</span>
+                    <div class="bar-track"><div id="bar-combat" class="bar-fill magenta" style="width: 70%;"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: CUADRÍCULA DE CARTAS -->
+        <section id="mutants-grid" class="mutants-grid"></section>
+    </main>
+
+    <!-- BOTÓN FLOTANTE (+) -->
+    <button id="btn-open-add" class="fab-add" title="Reclutar nuevo mutante">+</button>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+        <p>© 2026 X-Men Mutant Database - Sistema de Control</p>
+        <p class="student-meta">
+            Alumno: <strong>DIEGO ABRAHAM HERNANDEZ DIAZ</strong> &nbsp;|&nbsp; 
+            Carrera: <strong>TICS</strong> &nbsp;|&nbsp; 
+            Cuatrimestre: <strong>8VO CUATRIMESTRE</strong>
+        </p>
+    </footer>
+
+    <!-- MODAL 1: EDITAR PERFIL DE JUGADOR -->
+    <div id="modal-profile" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>// CONFIGURAR PERFIL DE JUGADOR</h3>
+                <button type="button" class="close-modal" data-close="modal-profile">✕</button>
+            </div>
+            <form id="form-profile" novalidate>
+                <label>Gamertag / Usuario:</label>
+                <input type="text" id="input-username" required maxlength="20">
+
+                <label>Nombre del Comandante:</label>
+                <input type="text" id="input-fullname" required maxlength="35">
+
+                <label>Estado / Biografía:</label>
+                <input type="text" id="input-bio" required maxlength="80">
+
+                <label>Base de Operaciones:</label>
+                <input type="text" id="input-location" required maxlength="40">
+
+                <label>Avatar (Seleccionar de API Marvel):</label>
+                <select id="input-avatar">
+                    <option value="https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/527-professor-x.jpg">Profesor X</option>
+                    <option value="https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/717-wolverine.jpg">Wolverine</option>
+                    <option value="https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/638-storm.jpg">Storm</option>
+                    <option value="https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api/images/md/213-deadpool.jpg">Deadpool</option>
+                </select>
+
+                <p id="profile-error" style="color: var(--magenta); font-size: 0.85rem; margin-top: 8px; display: none;"></p>
+                <button type="submit" id="btn-save-profile" class="btn-cyber full">GUARDAR DATOS EN MOCHA.API</button>
+            </form>
+        </div>
+    </div>
+  
+    <!-- MODAL 2: AGREGAR PERSONAJE -->
+    <div id="modal-add" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>// RECLUTAR DESDE API MARVEL</h3>
+                <button type="button" class="close-modal" data-close="modal-add">✕</button>
+            </div>
+            <form id="form-add-mutant" novalidate>
+                <label>Seleccionar Héroe/Mutante (Base Marvel API):</label>
+                <select id="select-marvel-hero">
+                    <option value="213">Deadpool (Wade Wilson)</option>
+                    <option value="638">Storm (Ororo Munroe)</option>
+                    <option value="275">Gambit (Remy LeBeau)</option>
+                    <option value="490">Nightcrawler (Kurt Wagner)</option>
+                    <option value="567">Rogue (Anna Marie)</option>
+                    <option value="185">Colossus (Piotr Rasputin)</option>
+                    <option value="527">Professor X (Charles Xavier)</option>
+                    <option value="423">Magneto (Erik Lehnsherr)</option>
+                    <option value="356">Jean Grey (Phoenix)</option>
+                    <option value="196">Cyclops (Scott Summers)</option>
+                    <option value="717">Wolverine (Logan)</option>
+                </select>
+
+                <label>Clase de Amenaza:</label>
+                <select id="select-threat">
+                    <option value="Omega">Nivel Omega</option>
+                    <option value="Alfa">Nivel Alfa</option>
+                </select>
+
+                <label>Especialidad / Rol táctico:</label>
+                <input type="text" id="input-role" placeholder="Ej. Asalto Táctico // Regeneración" required maxlength="35">
+
+                <p id="add-error" style="color: var(--magenta); font-size: 0.85rem; margin-top: 8px; display: none;"></p>
+                <button type="submit" id="btn-submit-mutant" class="btn-cyber full">INCORPORAR AL ESCUADRÓN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: EDITAR CARTA EXISTENTE (CAMBIOS CRUD) -->
+    <div id="modal-edit-card" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>// MODIFICAR EXPEDIENTE MUTANTE</h3>
+                <button type="button" class="close-modal" data-close="modal-edit-card">✕</button>
+            </div>
+            <form id="form-edit-mutant" novalidate>
+                <input type="hidden" id="edit-record-id">
+                <label>Clase de Amenaza:</label>
+                <select id="edit-threat">
+                    <option value="Omega">Nivel Omega</option>
+                    <option value="Alfa">Nivel Alfa</option>
+                </select>
+
+                <label>Especialidad / Rol táctico:</label>
+                <input type="text" id="edit-role" required maxlength="35">
+
+                <p id="edit-error" style="color: var(--magenta); font-size: 0.85rem; margin-top: 8px; display: none;"></p>
+                <button type="submit" id="btn-update-mutant" class="btn-cyber full">ACTUALIZAR EXPEDIENTE</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: BITÁCORA DE COMENTARIOS DE LA CARTA -->
+    <div id="modal-comments" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="comments-modal-title">// BITÁCORA TÁCTICA</h3>
+                <button type="button" class="close-modal" data-close="modal-comments">✕</button>
+            </div>
+            <div id="comments-list" class="comments-list"></div>
+            <form id="form-comment" novalidate>
+                <input type="hidden" id="comment-record-id">
+                <label>Agregar nota / comentario:</label>
+                <input type="text" id="input-comment" placeholder="Escribe un reporte táctico..." required maxlength="100">
+                <p id="comment-error" style="color: var(--magenta); font-size: 0.85rem; margin-top: 8px; display: none;"></p>
+                <button type="submit" id="btn-submit-comment" class="btn-cyber full">PUBLICAR COMENTARIO</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPTS EN ORDEN -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
